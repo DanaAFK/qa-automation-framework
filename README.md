@@ -5,8 +5,8 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Work in progress. Sprints 0-5 are complete: foundation, PostgreSQL, RabbitMQ
-> events, WireMock payments, Playwright UI and CI hardening.
+> All six planned sprints are complete. The first GitHub Actions run will
+> validate the remote pipeline and publish the Allure report.
 > See the [roadmap](docs/ROADMAP.md).
 
 A portfolio QA automation project built around a small but realistic service under test.
@@ -16,6 +16,10 @@ with PostgreSQL, RabbitMQ and a mocked payment provider, then verifies it at sev
 The goal is to demonstrate the skills an SDET uses in a real product team:
 framing test strategy, building maintainable fixtures, verifying data and events,
 isolating external dependencies, running everything in Docker, and publishing evidence in CI.
+
+## Screenshot
+
+![Orders UI](docs/assets/orders-ui.png)
 
 ## What this project demonstrates
 
@@ -293,10 +297,13 @@ qa-automation-framework/
 │   └── wiremock/         # payment provider stubs
 ├── scripts/
 │   ├── bootstrap_github.sh
+│   ├── capture_ui.py
 │   ├── check_readme_links.py
+│   ├── configure_github.py
 │   ├── smoke.py
 │   └── test_with_local_pg.py
 ├── docs/                 # analysis, roadmap, git and PyCharm guides
+├── CHANGELOG.md
 ├── .github/workflows/    # CI pipeline
 ├── docker-compose.yml
 ├── Dockerfile
@@ -316,6 +323,29 @@ qa-automation-framework/
 - A failing test must explain what broke without reading the source.
 - Flaky tests are bugs in the test or the environment, not something to retry silently.
 
+## Trade-offs and limitations
+
+- WireMock is a test double, not a real payment provider. It proves contract
+  handling and failure behaviour, not PCI compliance.
+- The notifications consumer is a single process. A production system would
+  benefit from an outbox table and a dedicated idempotency store.
+- The UI is intentionally minimal. It exists to exercise browser automation,
+  not to be a full product frontend.
+- The in-memory repositories are a fast local fallback, not a production mode.
+- The RabbitMQ publisher opens a connection per publish. This is simple and
+  reliable for a lab, but a long-lived connection would be better under load.
+
+## What I learned
+
+- A green test can still assert the wrong behaviour. Read the requirement,
+  not only the status code.
+- Database constraints are part of the test oracle, not just an implementation detail.
+- Async tests need a timeout and a business-level assertion, never `sleep`.
+- Test infrastructure has its own failure modes. The Playwright and asyncio
+  event loop conflict was a real debugging exercise.
+- CI is part of the product. Services, migrations, artifacts and report history
+  must be designed, not bolted on.
+
 ## Roadmap
 
 | Sprint | Scope | Status |
@@ -326,7 +356,7 @@ qa-automation-framework/
 | 3 | WireMock payment contract and failure injection | Done |
 | 4 | Playwright UI and Page Object Model | Done |
 | 5 | Dockerised test run, CI hardening, coverage gate | Done |
-| 6 | Portfolio polish, README, badges, release | Next |
+| 6 | Portfolio polish, README, badges, release | Done |
 
 Detailed tasks and acceptance criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -336,6 +366,8 @@ Detailed tasks and acceptance criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
 - [Roadmap and sprint plan](docs/ROADMAP.md)
 - [Git and pull request workflow](docs/GIT_WORKFLOW.md)
 - [PyCharm setup](docs/PYCHARM_SETUP.md)
+- [Changelog](CHANGELOG.md)
+- [Interview stories](docs/INTERVIEW_STORIES.md)
 
 ## Attribution
 

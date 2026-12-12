@@ -573,7 +573,21 @@ git merge --abort
 ## 16. Что делать прямо сейчас
 
 1. Создать репозиторий на GitHub.
-2. Выполнить шаг 3.
-3. Включить Actions и Pages по шагу 12.
-4. Открыть проект в PyCharm по [PYCHARM_SETUP.md](PYCHARM_SETUP.md).
-5. Создать `feature/sprint-6-portfolio` и начать Sprint 6.
+2. Подставить username в README:
+
+   ```bash
+   make configure-github USERNAME=YOUR_GITHUB_USERNAME
+   ```
+
+3. Подключить `origin` и запушить:
+
+   ```bash
+   make github USERNAME=YOUR_GITHUB_USERNAME
+   git push --tags
+   ```
+
+4. Включить Actions и Pages по шагу 12.
+5. Защитить `main` статусами `Lint`, `Tests (Python 3.11)`,
+   `Tests (Python 3.12)`, `Validate containers`, `Docker smoke`.
+6. Открыть проект в PyCharm по [PYCHARM_SETUP.md](PYCHARM_SETUP.md).
+7. Проверить первый зелёный pipeline и опубликовать ссылку в LinkedIn.
