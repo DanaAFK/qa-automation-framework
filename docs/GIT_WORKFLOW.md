@@ -577,6 +577,11 @@ git merge --abort
 
    ```bash
    make configure-github USERNAME=YOUR_GITHUB_USERNAME
+   git add README.md
+   git commit -m "docs: configure github username"
+   git switch main
+   git merge develop -m "release: configure github username"
+   git switch develop
    ```
 
 3. Подключить `origin` и запушить:
