@@ -575,4 +575,4 @@ git merge --abort
 2. Выполнить шаг 3.
 3. Включить Actions и Pages по шагу 12.
 4. Открыть проект в PyCharm по [PYCHARM_SETUP.md](PYCHARM_SETUP.md).
-5. Создать `feature/sprint-2-rabbitmq` и начать Sprint 2.
+5. Создать `feature/sprint-3-wiremock` и начать Sprint 3.

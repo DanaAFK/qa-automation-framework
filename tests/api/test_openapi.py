@@ -17,6 +17,8 @@ def test_openapi_contains_public_endpoints(client) -> None:
         assert "/health" in paths
         assert "/api/v1/users" in paths
         assert "/api/v1/users/{user_id}" in paths
+        assert "/api/v1/orders" in paths
+        assert "/api/v1/orders/{order_id}" in paths
 
 
 @allure.feature("API contract")

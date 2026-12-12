@@ -20,3 +20,17 @@ class UserRead(UserCreate):
 
     id: int
     created_at: datetime
+
+
+class OrderCreate(BaseModel):
+    user_id: int = Field(gt=0)
+    amount: int = Field(gt=0, description="Amount in minor currency units")
+    currency: str = Field(default="USD", min_length=3, max_length=3, pattern=r"^[A-Z]{3}$")
+
+
+class OrderRead(OrderCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: str
+    created_at: datetime

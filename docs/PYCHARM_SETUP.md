@@ -204,6 +204,17 @@ make test-db
 Скрипт создаёт чистую базу `qa_test`, применяет миграции Alembic и запускает
 весь набор тестов, включая `tests/db`.
 
+### 10.2. MQ-тесты без Docker
+
+```bash
+brew install rabbitmq
+rabbitmq-server -detached
+make test-all
+```
+
+`make test-all` поднимает локальный PostgreSQL через `pgserver`, использует
+RabbitMQ на `localhost:5672` и запускает API, DB и MQ тесты.
+
 ## 11. Allure
 
 Отдельного встроенного просмотрщика нет. Используйте терминал:
