@@ -36,3 +36,6 @@ class OrdersApi:
 
     def list(self) -> Response:
         return self._client.get(self._base_path)
+
+    def pay(self, order_id: int, payload: dict[str, Any]) -> Response:
+        return self._client.post(f"{self._base_path}/{order_id}/pay", json=payload)

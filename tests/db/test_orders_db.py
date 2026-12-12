@@ -28,6 +28,8 @@ def test_order_is_persisted(client, users_api: UsersApi, orders_api: OrdersApi) 
     assert row.user_id == user["id"]
     assert row.amount == created["amount"]
     assert row.status == "created"
+    assert row.payment_status == "pending"
+    assert row.transaction_id is None
 
 
 @allure.feature("Orders database")
@@ -58,3 +60,25 @@ def test_notifications_start_empty(client) -> None:
         notifications = session.scalars(select(NotificationModel)).all()
 
     assert notifications == []
+
+
+@allure.feature("Orders database")
+@allure.story("Payments")
+@allure.title("The payment status is persisted on the order")
+def test_payment_status_is_persisted(
+    client,
+    users_api: UsersApi,
+    orders_api: OrdersApi,
+) -> None:
+    user = users_api.create(user_payload()).json()
+    order = orders_api.create(order_payload(user["id"])).json()
+
+    response = orders_api.pay(order["id"], {"scenario": "success"})
+
+    with client.app.state.session_factory() as session:
+        row = session.get(OrderModel, order["id"])
+
+    assert response.status_code == 200
+    assert row is not None
+    assert row.payment_status == "paid"
+    assert row.transaction_id is not None
