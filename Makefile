@@ -4,7 +4,7 @@ PYTEST_ARGS ?=
 USERNAME ?=
 REPOSITORY ?= qa-automation-framework
 
-.PHONY: install test test-db test-all test-full lint format cov ci migrate allure smoke screenshot up down clean github configure-github
+.PHONY: install test test-db test-all test-full lint format cov ci migrate allure smoke screenshot demo up down clean github configure-github
 
 install:
 	python3.12 -m venv .venv
@@ -33,6 +33,9 @@ smoke:
 
 screenshot:
 	$(PYTHON) scripts/capture_ui.py
+
+demo:
+	$(PYTHON) scripts/record_ui_demo.py
 
 lint:
 	.venv/bin/ruff check .
