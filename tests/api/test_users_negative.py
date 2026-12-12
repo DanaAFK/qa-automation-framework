@@ -4,6 +4,8 @@ import pytest
 from framework.api_client import UsersApi
 from framework.data_factory import user_payload
 
+pytestmark = [pytest.mark.api, pytest.mark.regression]
+
 
 @pytest.fixture
 def users_api(client) -> UsersApi:
