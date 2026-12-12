@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>QA Automation Lab</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2933; }
+      table { border-collapse: collapse; margin-top: 1.5rem; width: 100%; max-width: 720px; }
+      th, td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; text-align: left; }
+      th { background: #f1f5f9; }
+      form { margin: 0; }
+      .create { display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; }
+      label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+      input, select, button { padding: 0.4rem 0.6rem; font: inherit; }
+      .error { color: #b91c1c; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>QA Automation Lab</h1>
+    <p>Create an order and walk it through payment scenarios.</p>
+
+    {% if error %}
+      <p class="error" data-testid="error">{{ error }}</p>
+    {% endif %}
+
+    <form class="create" method="post" action="/ui/orders" data-testid="create-order-form">
+      <label>
+        User ID
+        <input name="user_id" data-testid="user-id" value="{{ users[0].id if users else '' }}" required>
+      </label>
+      <label>
+        Amount (minor units)
+        <input name="amount" data-testid="amount" type="number" min="1" value="1499" required>
+      </label>
+      <button type="submit" data-testid="create-order">Create order</button>
+    </form>
+
+    <table data-testid="orders-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Amount</th>
+          <th>Payment</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr data-testid="order-row" data-order-id="{{ order.id }}">
+            <td data-testid="order-id">{{ order.id }}</td>
+            <td data-testid="order-user">{{ order.user_id }}</td>
+            <td data-testid="order-amount">{{ order.amount }}</td>
+            <td data-testid="order-status">{{ order.payment_status }}</td>
+            <td>
+              <form method="post" action="/ui/orders/{{ order.id }}/pay">
+                <select name="scenario" data-testid="scenario-{{ order.id }}">
+                  <option value="success">success</option>
+                  <option value="declined">declined</option>
+                  <option value="error">error</option>
+                </select>
+                <button type="submit" data-testid="pay-{{ order.id }}">Pay</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </body>
+</html>

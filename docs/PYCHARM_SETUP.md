@@ -222,6 +222,16 @@ java -jar wiremock-standalone-3.9.1.jar --port 8080 --root-dir infra/wiremock
 make test-full
 ```
 
+### 10.3. UI-тесты
+
+```bash
+python -m playwright install chromium
+pytest -m ui
+```
+
+Playwright запускает локальный Uvicorn-сервер с in-memory хранилищем.
+Для отладки можно запустить `pytest -m ui --headed`.
+
 ## 11. Allure
 
 Отдельного встроенного просмотрщика нет. Используйте терминал:

@@ -1,5 +1,3 @@
-import asyncio
-
 import allure
 import pytest
 from sqlalchemy import select
@@ -10,6 +8,7 @@ from app.events import OrderCreatedEvent
 from app.models import NotificationModel
 from framework.api_client import OrdersApi, UsersApi
 from framework.data_factory import order_payload, user_payload
+from tests.async_utils import run_async
 
 pytestmark = [
     pytest.mark.mq,
@@ -36,7 +35,7 @@ def test_consumer_creates_notification(
     )
 
     with allure.step("Handle the event"):
-        handled = asyncio.run(handle_order_created(event, client.app.state.session_factory))
+        handled = run_async(handle_order_created(event, client.app.state.session_factory))
 
     with (
         allure.step("Verify a single notification"),
@@ -63,8 +62,8 @@ def test_consumer_is_idempotent(client, users_api: UsersApi, orders_api: OrdersA
         currency=order["currency"],
     )
 
-    first = asyncio.run(handle_order_created(event, client.app.state.session_factory))
-    second = asyncio.run(handle_order_created(event, client.app.state.session_factory))
+    first = run_async(handle_order_created(event, client.app.state.session_factory))
+    second = run_async(handle_order_created(event, client.app.state.session_factory))
 
     assert first is True
     assert second is False
@@ -93,8 +92,8 @@ def test_consumer_ignores_duplicate_order(
         currency=order["currency"],
     )
 
-    first = asyncio.run(handle_order_created(first_event, client.app.state.session_factory))
-    second = asyncio.run(handle_order_created(second_event, client.app.state.session_factory))
+    first = run_async(handle_order_created(first_event, client.app.state.session_factory))
+    second = run_async(handle_order_created(second_event, client.app.state.session_factory))
 
     assert first is True
     assert second is False
