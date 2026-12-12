@@ -4,7 +4,7 @@ PYTEST_ARGS ?=
 USERNAME ?=
 REPOSITORY ?= qa-automation-framework
 
-.PHONY: install test test-db test-all test-full lint format cov ci migrate allure smoke up down clean github
+.PHONY: install test test-db test-all test-full lint format cov ci migrate allure smoke screenshot up down clean github configure-github
 
 install:
 	python3.12 -m venv .venv
@@ -31,6 +31,9 @@ smoke:
 	$(PYTHON) scripts/smoke.py
 	docker compose down -v
 
+screenshot:
+	$(PYTHON) scripts/capture_ui.py
+
 lint:
 	.venv/bin/ruff check .
 	.venv/bin/ruff format --check .
@@ -50,6 +53,10 @@ migrate:
 github:
 	@test -n "$(USERNAME)" || (echo "Usage: make github USERNAME=<github-username>"; exit 1)
 	./scripts/bootstrap_github.sh "$(USERNAME)" "$(REPOSITORY)"
+
+configure-github:
+	@test -n "$(USERNAME)" || (echo "Usage: make configure-github USERNAME=<github-username>"; exit 1)
+	$(PYTHON) scripts/configure_github.py "$(USERNAME)"
 
 allure:
 	$(PYTHON) -m pytest --alluredir=allure-results $(PYTEST_ARGS)
