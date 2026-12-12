@@ -63,8 +63,21 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      rabbitmq:
+        image: rabbitmq:3.13-management-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: qa
+          RABBITMQ_DEFAULT_PASS: qa
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://qa:qa@localhost:5432/qa
+      RABBITMQ_URL: amqp://qa:qa@localhost:5672/
     steps:
       - name: Checkout
         uses: actions/checkout@v4
