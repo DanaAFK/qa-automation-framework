@@ -45,8 +45,8 @@ jobs:
       - name: Ruff format check
         run: ruff format --check .
 
-      - name: Check README links
-        run: python scripts/check_readme_links.py
+      - name: Check documentation links
+        run: python scripts/check_docs_links.py
 
       - name: Shellcheck
         run: shellcheck scripts/*.sh

@@ -300,7 +300,7 @@ qa-automation-framework/
 ├── scripts/
 │   ├── bootstrap_github.sh
 │   ├── capture_ui.py
-│   ├── check_readme_links.py
+│   ├── check_docs_links.py
 │   ├── configure_github.py
 │   ├── smoke.py
 │   └── test_with_local_pg.py
