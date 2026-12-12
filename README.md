@@ -5,8 +5,8 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Work in progress. Sprint 0 (foundation) and Sprint 1 (PostgreSQL) are complete.
-> See the [roadmap](docs/ROADMAP.md).
+> Work in progress. Sprint 0 (foundation), Sprint 1 (PostgreSQL) and Sprint 2
+> (RabbitMQ events) are complete. See the [roadmap](docs/ROADMAP.md).
 
 A portfolio QA automation project built around a small but realistic service under test.
 It is not a collection of tests against public demo sites. It runs its own FastAPI service
@@ -72,9 +72,27 @@ flowchart LR
 | API | Status codes, payloads, validation, business rules | pytest + httpx | Done (in-memory + PostgreSQL) |
 | Contract | Payment provider request and response contract | WireMock | Planned |
 | Database | Persisted state, constraints, transactions | SQLAlchemy + PostgreSQL | Done |
-| Messaging | Published events and consumer side effects | RabbitMQ | Planned |
+| Messaging | Published events and consumer side effects | RabbitMQ | Done |
 | UI | Critical user journey in a browser | Playwright | Planned |
 | E2E | Order lifecycle across API, DB, broker and UI | Composed fixtures | Planned |
+
+## Order lifecycle
+
+```text
+POST /api/v1/orders
+        |
+        +--> orders row in PostgreSQL
+        |
+        +--> order.created event on the orders exchange
+        |
+        +--> notifications consumer
+        |
+        +--> notifications row (idempotent by event_id)
+```
+
+The API validates that the user exists, stores the order and publishes
+`order.created`. The consumer handles the event at least once and uses unique
+indexes to make repeated delivery safe.
 
 ## Tech stack
 
@@ -130,6 +148,17 @@ make test-db
 runs the full suite, including database checks. CI uses the official PostgreSQL
 service container instead.
 
+To include the RabbitMQ integration tests locally:
+
+```bash
+brew install rabbitmq
+rabbitmq-server -detached
+make test-all
+```
+
+`make test-all` uses `guest` / `guest` on `localhost:5672` and also starts the
+local PostgreSQL fallback.
+
 Useful selections:
 
 ```bash
@@ -146,11 +175,13 @@ docker compose up --build -d
 curl http://localhost:8000/health
 ```
 
-The API container applies Alembic migrations before starting Uvicorn.
+The `migrate` service applies Alembic migrations once, then the API and the
+notifications consumer start.
 
 Services:
 
 - API: http://localhost:8000/docs
+- Consumer: notifications worker, no public port
 - WireMock: http://localhost:8080/__admin
 - RabbitMQ management: http://localhost:15672 (qa / qa)
 - PostgreSQL: localhost:5432 (qa / qa)
@@ -171,7 +202,8 @@ push / pull request
         |
         +--> test: pytest + coverage + allure-results
         |
-        |    PostgreSQL 16 service + alembic upgrade head + check
+        |    PostgreSQL 16 + RabbitMQ 3.13 services
+        |    alembic upgrade head + check
         |
         +--> containers: docker compose config + docker build
         |
@@ -191,9 +223,12 @@ qa-automation-framework/
 ├── app/                  # FastAPI service under test
 │   ├── api/              # HTTP routes
 │   ├── config.py         # environment settings
+│   ├── consumer.py       # order.created consumer
 │   ├── db.py             # SQLAlchemy engine and session factory
-│   ├── dependencies.py   # repository dependency
-│   ├── models.py         # ORM model
+│   ├── dependencies.py   # repository and publisher dependencies
+│   ├── events.py         # order.created event model
+│   ├── messaging.py      # in-memory and RabbitMQ publishers
+│   ├── models.py         # users, orders and notifications ORM models
 │   ├── repository.py     # in-memory and PostgreSQL repositories
 │   └── schemas.py        # request and response models
 ├── framework/            # reusable test helpers
@@ -202,7 +237,7 @@ qa-automation-framework/
 ├── tests/
 │   ├── api/              # API and validation tests
 │   ├── db/               # database checks
-│   ├── mq/               # event checks (planned)
+│   ├── mq/               # publisher and consumer checks
 │   ├── ui/               # Playwright tests (planned)
 │   └── conftest.py
 ├── alembic.ini
@@ -238,8 +273,8 @@ qa-automation-framework/
 |---|---|---|
 | 0 | Foundation, FastAPI skeleton, pytest, CI, Allure pipeline | Done |
 | 1 | PostgreSQL, migrations, DB assertions | Done |
-| 2 | RabbitMQ events and consumer verification | Next |
-| 3 | WireMock payment contract and failure injection | Planned |
+| 2 | RabbitMQ events and consumer verification | Done |
+| 3 | WireMock payment contract and failure injection | Next |
 | 4 | Playwright UI and Page Object Model | Planned |
 | 5 | Dockerised test run, CI hardening, coverage gate | Planned |
 | 6 | Portfolio polish, README, badges, release | Planned |
