@@ -185,6 +185,8 @@ qa-automation-framework/
 │   └── conftest.py
 ├── infra/
 │   └── wiremock/         # payment provider stubs
+├── scripts/
+│   └── bootstrap_github.sh
 ├── docs/                 # analysis, roadmap, git and PyCharm guides
 ├── .github/workflows/    # CI pipeline
 ├── docker-compose.yml

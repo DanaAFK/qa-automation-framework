@@ -1,8 +1,10 @@
 PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 PYTEST_ARGS ?=
+USERNAME ?=
+REPOSITORY ?= qa-automation-framework
 
-.PHONY: install test lint format cov ci allure up down clean
+.PHONY: install test lint format cov ci allure up down clean github
 
 install:
 	python3.12 -m venv .venv
@@ -24,6 +26,10 @@ cov:
 	$(PYTHON) -m pytest --cov=app --cov=framework --cov-report=term-missing $(PYTEST_ARGS)
 
 ci: lint test
+
+github:
+	@test -n "$(USERNAME)" || (echo "Usage: make github USERNAME=<github-username>"; exit 1)
+	./scripts/bootstrap_github.sh "$(USERNAME)" "$(REPOSITORY)"
 
 allure:
 	$(PYTHON) -m pytest --alluredir=allure-results $(PYTEST_ARGS)
