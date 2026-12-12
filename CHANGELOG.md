@@ -8,8 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Portfolio release with six completed sprints.
-- 86 tests across API, database, RabbitMQ, WireMock contracts and Playwright UI.
-- 95% coverage of `app` and `framework`.
+- 90 tests across API, database, RabbitMQ, WireMock contracts and Playwright UI.
+- 96% coverage of `app` and `framework`.
 - Docker Compose stack: migrate, API, notifications consumer, PostgreSQL,
   RabbitMQ and WireMock.
 - CI matrix for Python 3.11 and 3.12 with a 90% coverage gate.
