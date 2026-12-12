@@ -1,0 +1,245 @@
+# QA Automation Framework: Pytest + Playwright + FastAPI + PostgreSQL + RabbitMQ
+
+[![CI](https://github.com/YOUR_GITHUB_USERNAME/qa-automation-framework/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/YOUR_GITHUB_USERNAME/qa-automation-framework/actions/workflows/ci.yml)
+[![Allure report](https://img.shields.io/badge/Allure-live%20report-orange)](https://YOUR_GITHUB_USERNAME.github.io/qa-automation-framework/)
+[![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+> Work in progress. Sprint 0 (foundation) is complete. See the [roadmap](docs/ROADMAP.md).
+
+A portfolio QA automation project built around a small but realistic service under test.
+It is not a collection of tests against public demo sites. It runs its own FastAPI service
+with PostgreSQL, RabbitMQ and a mocked payment provider, then verifies it at several layers.
+
+The goal is to demonstrate the skills an SDET uses in a real product team:
+framing test strategy, building maintainable fixtures, verifying data and events,
+isolating external dependencies, running everything in Docker, and publishing evidence in CI.
+
+## What this project demonstrates
+
+- Layered test architecture: API, contract, database, message broker and UI
+- A service under test that is versioned together with its tests
+- Deterministic test data through Faker factories and unique identifiers
+- External payment provider isolation through WireMock, including failure injection
+- Database assertions through SQLAlchemy, not only HTTP responses
+- Asynchronous event assertions through RabbitMQ
+- Playwright UI tests with Page Object Model
+- Allure reports with steps, attachments and a public GitHub Pages link
+- GitHub Actions pipeline: lint, tests, coverage artifacts, report deployment
+- Docker Compose for a reproducible local environment
+- Engineering hygiene: pinned dependencies, ruff, pytest markers, PR template
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Test["Test framework"]
+        UI["Playwright UI tests"]
+        API["API and contract tests"]
+        DB["Database checks"]
+        MQ["Event checks"]
+        PY["pytest + Allure"]
+    end
+
+    subgraph SUT["Service under test"]
+        FA["FastAPI application"]
+        PG[("PostgreSQL")]
+        RMQ[("RabbitMQ")]
+    end
+
+    WM["WireMock payment provider"]
+
+    UI --> FA
+    API --> FA
+    FA --> PG
+    FA --> RMQ
+    FA --> WM
+    DB -. "SQL" .-> PG
+    MQ -. "consume" .-> RMQ
+    UI --> PY
+    API --> PY
+    DB --> PY
+    MQ --> PY
+    PY --> CI["GitHub Actions"]
+    CI --> Pages["GitHub Pages: Allure report"]
+```
+
+## Test layers
+
+| Layer | What it verifies | Tool | Status |
+|---|---|---|---|
+| API | Status codes, payloads, validation, business rules | pytest + httpx | Done (in-memory) |
+| Contract | Payment provider request and response contract | WireMock | Planned |
+| Database | Persisted state, constraints, transactions | SQLAlchemy + PostgreSQL | Planned |
+| Messaging | Published events and consumer side effects | RabbitMQ | Planned |
+| UI | Critical user journey in a browser | Playwright | Planned |
+| E2E | Order lifecycle across API, DB, broker and UI | Composed fixtures | Planned |
+
+## Tech stack
+
+| Area | Technology | Why it is here |
+|---|---|---|
+| Language | Python 3.12 | Common language for QA automation and backend services |
+| Test runner | pytest | Fixtures, parametrization, markers, rich ecosystem |
+| API client | httpx | One client for both in-process and real HTTP tests |
+| Service under test | FastAPI | Fast, typed, produces OpenAPI for contract checks |
+| Database | PostgreSQL | Real SQL behaviour, constraints and transactions |
+| Broker | RabbitMQ | Real asynchronous events instead of sleep-based checks |
+| External stub | WireMock | Deterministic payment responses and failure scenarios |
+| Test data | Faker | Realistic data plus unique values for parallel runs |
+| UI | Playwright | Reliable auto-waiting and trace artifacts |
+| Reporting | Allure | Steps, attachments, history and a public report |
+| CI/CD | GitHub Actions | Lint, tests, artifacts and Pages deployment |
+| Containers | Docker Compose | Reproducible local and CI infrastructure |
+| Quality | ruff, pytest-cov | Fast linting, formatting and coverage signal |
+
+## Quick start
+
+### Requirements
+
+- Python 3.12
+- Docker Desktop (for PostgreSQL, RabbitMQ, WireMock and the containerised API)
+- Git
+
+### Local virtual environment
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+```
+
+### Run the tests
+
+```bash
+pytest
+```
+
+Useful selections:
+
+```bash
+pytest -m smoke
+pytest -m api
+pytest --cov=app --cov=framework --cov-report=term-missing
+```
+
+### Run the full stack
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+curl http://localhost:8000/health
+```
+
+Services:
+
+- API: http://localhost:8000/docs
+- WireMock: http://localhost:8080/__admin
+- RabbitMQ management: http://localhost:15672 (qa / qa)
+- PostgreSQL: localhost:5432 (qa / qa)
+
+### Allure report locally
+
+```bash
+brew install allure
+make allure
+```
+
+## CI pipeline
+
+```text
+push / pull request
+        |
+        +--> lint: ruff check + ruff format --check
+        |
+        +--> test: pytest + coverage + allure-results
+        |
+        +--> publish: Allure report to gh-pages (main and develop only)
+```
+
+The report is published to:
+
+```text
+https://YOUR_GITHUB_USERNAME.github.io/qa-automation-framework/
+```
+
+## Project structure
+
+```text
+qa-automation-framework/
+├── app/                  # FastAPI service under test
+│   ├── api/              # HTTP routes
+│   ├── config.py         # environment settings
+│   ├── repository.py     # storage boundary
+│   └── schemas.py        # request and response models
+├── framework/            # reusable test helpers
+│   ├── api_client.py
+│   └── data_factory.py
+├── tests/
+│   ├── api/              # API and validation tests
+│   ├── db/               # database checks (planned)
+│   ├── mq/               # event checks (planned)
+│   ├── ui/               # Playwright tests (planned)
+│   └── conftest.py
+├── infra/
+│   └── wiremock/         # payment provider stubs
+├── docs/                 # analysis, roadmap, git and PyCharm guides
+├── .github/workflows/    # CI pipeline
+├── docker-compose.yml
+├── Dockerfile
+├── Makefile
+├── pyproject.toml
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+## Testing principles
+
+- A test owns its data and cleans up after itself.
+- Tests never depend on execution order.
+- External services are stubbed, not hoped to be available.
+- Asynchronous behaviour is polled with a timeout, never with `sleep`.
+- Assertions check business meaning, not only status codes.
+- A failing test must explain what broke without reading the source.
+- Flaky tests are bugs in the test or the environment, not something to retry silently.
+
+## Roadmap
+
+| Sprint | Scope | Status |
+|---|---|---|
+| 0 | Foundation, FastAPI skeleton, pytest, CI, Allure pipeline | Done |
+| 1 | PostgreSQL, migrations, DB assertions | Next |
+| 2 | RabbitMQ events and consumer verification | Planned |
+| 3 | WireMock payment contract and failure injection | Planned |
+| 4 | Playwright UI and Page Object Model | Planned |
+| 5 | Dockerised test run, CI hardening, coverage gate | Planned |
+| 6 | Portfolio polish, README, badges, release | Planned |
+
+Detailed tasks and acceptance criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Documentation
+
+- [Upstream analysis and project rationale](docs/ANALYSIS.md)
+- [Roadmap and sprint plan](docs/ROADMAP.md)
+- [Git and pull request workflow](docs/GIT_WORKFLOW.md)
+- [PyCharm setup](docs/PYCHARM_SETUP.md)
+
+## Attribution
+
+The initial idea and the first learning baseline came from
+[Pragya-19/QA-Automation-Framework-Pytest-Playwright-API-UI-CI](https://github.com/Pragya-19/QA-Automation-Framework-Pytest-Playwright-API-UI-CI).
+This repository is a full rewrite with a different scope: an owned service under test,
+real infrastructure, database and event verification, external service mocking,
+and a stricter CI and reporting setup.
+
+## Author
+
+**Dana** - QA Automation Engineer
+
+- GitHub: [YOUR_GITHUB_USERNAME](https://github.com/YOUR_GITHUB_USERNAME)
+- LinkedIn: add your profile link
+
+## License
+
+[MIT](LICENSE)
+
