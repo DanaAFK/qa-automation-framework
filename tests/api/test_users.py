@@ -47,6 +47,16 @@ def test_get_user_by_id(users_api: UsersApi) -> None:
 
 @allure.feature("Users API")
 @allure.story("List users")
+@allure.title("The list endpoint is empty before any user is created")
+def test_list_users_empty(users_api: UsersApi) -> None:
+    response = users_api.list()
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+@allure.feature("Users API")
+@allure.story("List users")
 @allure.title("The list endpoint returns every created user")
 def test_list_users(users_api: UsersApi) -> None:
     first = users_api.create(user_payload()).json()
