@@ -1,0 +1,9 @@
+-r requirements.txt
+
+pytest==8.4.2
+pytest-cov==6.3.0
+httpx==0.29.0
+Faker==39.1.0
+allure-pytest==2.16.2
+ruff==0.17.7
+
