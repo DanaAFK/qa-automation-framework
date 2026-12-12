@@ -45,10 +45,17 @@ jobs:
       - name: Ruff format check
         run: ruff format --check .
 
+      - name: Check README links
+        run: python scripts/check_readme_links.py
+
   test:
-    name: Tests
+    name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     services:
       postgres:
         image: postgres:16-alpine
@@ -90,7 +97,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
@@ -118,13 +125,14 @@ jobs:
             --cov=app \
             --cov=framework \
             --cov-report=term-missing \
-            --cov-report=xml
+            --cov-report=xml \
+            --cov-fail-under=90
 
       - name: Upload Allure results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results
+          name: allure-results-${{ matrix.python-version }}
           path: allure-results
           retention-days: 14
 
@@ -132,8 +140,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage
+          name: coverage-${{ matrix.python-version }}
           path: coverage.xml
+          retention-days: 14
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts-${{ matrix.python-version }}
+          path: test-results
           retention-days: 14
 
   containers:
@@ -148,7 +164,46 @@ jobs:
         run: docker compose config --quiet
 
       - name: Build API image
-        run: docker build --tag qa-automation-framework-api:ci .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: qa-automation-framework-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  smoke:
+    name: Docker smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Start stack
+        run: docker compose up --build -d
+
+      - name: Wait for API
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+
+      - name: Run smoke flow
+        run: python3 scripts/smoke.py
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
 
   allure-report:
     name: Publish Allure report
@@ -159,11 +214,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Checkout previous Allure history
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: gh-pages
+        continue-on-error: true
+
       - name: Download Allure results
         uses: actions/download-artifact@v4
         with:
-          name: allure-results
+          name: allure-results-3.12
           path: allure-results
+
+      - name: Restore Allure history
+        run: |
+          if [ -d gh-pages/history ]; then
+            cp -R gh-pages/history allure-results/history
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

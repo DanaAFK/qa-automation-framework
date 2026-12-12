@@ -4,7 +4,7 @@ PYTEST_ARGS ?=
 USERNAME ?=
 REPOSITORY ?= qa-automation-framework
 
-.PHONY: install test test-db test-all test-full lint format cov ci migrate allure up down clean github
+.PHONY: install test test-db test-all test-full lint format cov ci migrate allure smoke up down clean github
 
 install:
 	python3.12 -m venv .venv
@@ -25,6 +25,11 @@ test-full:
 	RABBITMQ_URL=amqp://guest:guest@localhost:5672/ \
 	WIREMOCK_URL=http://localhost:8080 \
 		$(PYTHON) scripts/test_with_local_pg.py $(PYTEST_ARGS)
+
+smoke:
+	docker compose up --build -d
+	$(PYTHON) scripts/smoke.py
+	docker compose down -v
 
 lint:
 	.venv/bin/ruff check .
