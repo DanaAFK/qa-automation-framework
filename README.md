@@ -5,8 +5,9 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Work in progress. Sprints 0-4 are complete: foundation, PostgreSQL, RabbitMQ
-> events, WireMock payments and Playwright UI. See the [roadmap](docs/ROADMAP.md).
+> Work in progress. Sprints 0-5 are complete: foundation, PostgreSQL, RabbitMQ
+> events, WireMock payments, Playwright UI and CI hardening.
+> See the [roadmap](docs/ROADMAP.md).
 
 A portfolio QA automation project built around a small but realistic service under test.
 It is not a collection of tests against public demo sites. It runs its own FastAPI service
@@ -207,6 +208,12 @@ curl http://localhost:8000/health
 The `migrate` service applies Alembic migrations once, then the API and the
 notifications consumer start.
 
+Run the full containerised smoke flow:
+
+```bash
+make smoke
+```
+
 Services:
 
 - API: http://localhost:8000/docs
@@ -228,17 +235,20 @@ make allure
 ```text
 push / pull request
         |
-        +--> lint: ruff check + ruff format --check
+        +--> lint: ruff check + ruff format --check + README links
         |
-        +--> test: pytest + coverage + allure-results
+        +--> test matrix 3.11 / 3.12:
+        |    pytest + coverage gate 90% + allure-results
         |
         |    PostgreSQL 16 + RabbitMQ 3.13 + WireMock 3.9 services
         |    Playwright Chromium
         |    alembic upgrade head + check
         |
-        +--> containers: docker compose config + docker build
+        +--> containers: docker compose config + docker build (GHA cache)
         |
-        +--> publish: Allure report to gh-pages (main only)
+        +--> smoke: docker compose up + scripts/smoke.py
+        |
+        +--> publish: Allure report with history to gh-pages (main only)
 ```
 
 The report is published to:
@@ -283,6 +293,8 @@ qa-automation-framework/
 │   └── wiremock/         # payment provider stubs
 ├── scripts/
 │   ├── bootstrap_github.sh
+│   ├── check_readme_links.py
+│   ├── smoke.py
 │   └── test_with_local_pg.py
 ├── docs/                 # analysis, roadmap, git and PyCharm guides
 ├── .github/workflows/    # CI pipeline
@@ -313,8 +325,8 @@ qa-automation-framework/
 | 2 | RabbitMQ events and consumer verification | Done |
 | 3 | WireMock payment contract and failure injection | Done |
 | 4 | Playwright UI and Page Object Model | Done |
-| 5 | Dockerised test run, CI hardening, coverage gate | Next |
-| 6 | Portfolio polish, README, badges, release | Planned |
+| 5 | Dockerised test run, CI hardening, coverage gate | Done |
+| 6 | Portfolio polish, README, badges, release | Next |
 
 Detailed tasks and acceptance criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
 

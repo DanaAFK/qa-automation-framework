@@ -381,7 +381,8 @@ git push
 - Branch name pattern: `main`.
 - Require a pull request before merging: включить.
 - Require approvals: 1, если появится напарник. Для соло можно 0.
-- Require status checks to pass: `Lint`, `Tests`, `Validate containers`.
+- Require status checks to pass: `Lint`, `Tests (Python 3.11)`,
+  `Tests (Python 3.12)`, `Validate containers`, `Docker smoke`.
 - Require branches to be up to date: включить.
 - Do not allow bypassing: включить, если не мешает.
 
@@ -575,4 +576,4 @@ git merge --abort
 2. Выполнить шаг 3.
 3. Включить Actions и Pages по шагу 12.
 4. Открыть проект в PyCharm по [PYCHARM_SETUP.md](PYCHARM_SETUP.md).
-5. Создать `feature/sprint-5-ci-hardening` и начать Sprint 5.
+5. Создать `feature/sprint-6-portfolio` и начать Sprint 6.
