@@ -130,7 +130,7 @@ indexes to make repeated delivery safe.
 ### Requirements
 
 - Python 3.12
-- Docker Desktop (for PostgreSQL, RabbitMQ, WireMock and the containerised API)
+- Docker Desktop or Colima (for PostgreSQL, RabbitMQ, WireMock and the API)
 - Git
 
 ### Local virtual environment
@@ -218,6 +218,13 @@ Run the full containerised smoke flow:
 
 ```bash
 make smoke
+```
+
+If you use Colima instead of Docker Desktop:
+
+```bash
+brew install colima
+colima start
 ```
 
 Services:

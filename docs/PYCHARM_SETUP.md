@@ -159,6 +159,13 @@ Base: `develop`, compare: ваша ветка. Заполнить описани
 brew install --cask docker
 ```
 
+Или используйте Colima:
+
+```bash
+brew install colima
+colima start
+```
+
 Запустите Docker Desktop и дождитесь статуса `Running`.
 
 В PyCharm: `Settings -> Build, Execution, Deployment -> Docker` ->
