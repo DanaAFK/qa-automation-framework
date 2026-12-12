@@ -154,7 +154,7 @@ push / pull request
         |
         +--> test: pytest + coverage + allure-results
         |
-        +--> publish: Allure report to gh-pages (main and develop only)
+        +--> publish: Allure report to gh-pages (main only)
 ```
 
 The report is published to:
@@ -242,4 +242,3 @@ and a stricter CI and reporting setup.
 ## License
 
 [MIT](LICENSE)
-
