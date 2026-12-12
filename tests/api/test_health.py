@@ -1,6 +1,9 @@
 import allure
+import pytest
 
 from app.main import app
+
+pytestmark = [pytest.mark.api, pytest.mark.smoke]
 
 
 @allure.feature("Health")
