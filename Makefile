@@ -2,7 +2,7 @@ PYTHON ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 PYTEST_ARGS ?=
 
-.PHONY: install test lint format cov allure up down clean
+.PHONY: install test lint format cov ci allure up down clean
 
 install:
 	python3.12 -m venv .venv
@@ -23,6 +23,8 @@ format:
 cov:
 	$(PYTHON) -m pytest --cov=app --cov=framework --cov-report=term-missing $(PYTEST_ARGS)
 
+ci: lint test
+
 allure:
 	$(PYTHON) -m pytest --alluredir=allure-results $(PYTEST_ARGS)
 	allure serve allure-results
@@ -36,4 +38,3 @@ down:
 clean:
 	rm -rf .pytest_cache .ruff_cache allure-results allure-report htmlcov .coverage coverage.xml
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
-
