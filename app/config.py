@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     environment: str = "local"
     api_v1_prefix: str = "/api/v1"
 
-    database_url: str = "postgresql+psycopg://qa:qa@localhost:5432/qa"
+    database_url: str = ""
     rabbitmq_url: str = "amqp://qa:qa@localhost:5672/"
     wiremock_url: str = "http://localhost:8080"
 
