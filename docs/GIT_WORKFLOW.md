@@ -468,7 +468,7 @@ git merge --abort
 - Save.
 
 Ветка `gh-pages` появится после первого успешного запуска job `Publish Allure report`
-на `main` или `develop`.
+на `main`. С `develop` отчёт не публикуется, чтобы не перезаписывать стабильную версию.
 
 URL отчёта:
 
@@ -567,4 +567,3 @@ git merge --abort
 3. Включить Actions и Pages по шагу 12.
 4. Открыть проект в PyCharm по [PYCHARM_SETUP.md](PYCHARM_SETUP.md).
 5. Создать `feature/sprint-1-postgres` и начать Sprint 1.
-
