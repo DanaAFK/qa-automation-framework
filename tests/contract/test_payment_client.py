@@ -1,4 +1,3 @@
-import asyncio
 import json
 from datetime import UTC, datetime
 
@@ -9,6 +8,7 @@ import pytest
 from app.config import get_settings
 from app.payments import HttpPaymentClient, PaymentProviderError
 from app.schemas import OrderRead
+from tests.async_utils import run_async
 
 pytestmark = [
     pytest.mark.contract,
@@ -41,7 +41,7 @@ def _order() -> OrderRead:
 @allure.story("Success")
 @allure.title("A successful authorization returns the transaction id")
 def test_authorize_success() -> None:
-    result = asyncio.run(_client().authorize(_order(), "success"))
+    result = run_async(_client().authorize(_order(), "success"))
 
     assert result.status == "authorized"
     assert result.transaction_id == "txn-success-001"
@@ -60,7 +60,7 @@ def test_authorize_success() -> None:
 @allure.story("Decline")
 @allure.title("A declined authorization returns the decline reason")
 def test_authorize_declined() -> None:
-    result = asyncio.run(_client().authorize(_order(), "declined"))
+    result = run_async(_client().authorize(_order(), "declined"))
 
     assert result.status == "declined"
     assert result.transaction_id == "txn-declined-001"
@@ -72,7 +72,7 @@ def test_authorize_declined() -> None:
 @allure.title("A 503 response is translated into PaymentProviderError")
 def test_authorize_provider_error() -> None:
     with pytest.raises(PaymentProviderError, match="503"):
-        asyncio.run(_client().authorize(_order(), "error"))
+        run_async(_client().authorize(_order(), "error"))
 
 
 @allure.feature("Payment contract")
@@ -80,7 +80,7 @@ def test_authorize_provider_error() -> None:
 @allure.title("An unknown response is translated into PaymentProviderError")
 def test_authorize_unknown_response() -> None:
     with pytest.raises(PaymentProviderError, match="404"):
-        asyncio.run(_client().authorize(_order(), "unknown"))  # type: ignore[arg-type]
+        run_async(_client().authorize(_order(), "unknown"))  # type: ignore[arg-type]
 
 
 @allure.feature("Payment contract")
@@ -88,4 +88,4 @@ def test_authorize_unknown_response() -> None:
 @allure.title("A slow provider is cut off by the client timeout")
 def test_authorize_timeout() -> None:
     with pytest.raises(PaymentProviderError, match="timed out"):
-        asyncio.run(_client(timeout=0.2).authorize(_order(), "timeout"))
+        run_async(_client(timeout=0.2).authorize(_order(), "timeout"))
