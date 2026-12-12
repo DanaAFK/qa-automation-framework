@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -33,4 +34,13 @@ class OrderRead(OrderCreate):
 
     id: int
     status: str
+    payment_status: str = "pending"
+    transaction_id: str | None = None
     created_at: datetime
+
+
+PaymentScenario = Literal["success", "declined", "error", "timeout"]
+
+
+class OrderPayRequest(BaseModel):
+    scenario: PaymentScenario = "success"

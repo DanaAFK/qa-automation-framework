@@ -5,8 +5,8 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Work in progress. Sprint 0 (foundation), Sprint 1 (PostgreSQL) and Sprint 2
-> (RabbitMQ events) are complete. See the [roadmap](docs/ROADMAP.md).
+> Work in progress. Sprints 0-3 are complete: foundation, PostgreSQL, RabbitMQ
+> events and WireMock payments. See the [roadmap](docs/ROADMAP.md).
 
 A portfolio QA automation project built around a small but realistic service under test.
 It is not a collection of tests against public demo sites. It runs its own FastAPI service
@@ -70,7 +70,7 @@ flowchart LR
 | Layer | What it verifies | Tool | Status |
 |---|---|---|---|
 | API | Status codes, payloads, validation, business rules | pytest + httpx | Done (in-memory + PostgreSQL) |
-| Contract | Payment provider request and response contract | WireMock | Planned |
+| Contract | Payment provider request and response contract | WireMock | Done |
 | Database | Persisted state, constraints, transactions | SQLAlchemy + PostgreSQL | Done |
 | Messaging | Published events and consumer side effects | RabbitMQ | Done |
 | UI | Critical user journey in a browser | Playwright | Planned |
@@ -88,6 +88,12 @@ POST /api/v1/orders
         +--> notifications consumer
         |
         +--> notifications row (idempotent by event_id)
+
+POST /api/v1/orders/{id}/pay
+        |
+        +--> WireMock payment provider (success, declined, 503, timeout)
+        |
+        +--> orders.payment_status and transaction_id
 ```
 
 The API validates that the user exists, stores the order and publishes
@@ -159,6 +165,18 @@ make test-all
 `make test-all` uses `guest` / `guest` on `localhost:5672` and also starts the
 local PostgreSQL fallback.
 
+To include the WireMock contract tests, start WireMock and use `test-full`:
+
+```bash
+java -jar wiremock-standalone-3.9.1.jar \
+  --port 8080 --root-dir infra/wiremock
+make test-full
+```
+
+`test-full` runs the suite against PostgreSQL, RabbitMQ and WireMock at the same
+time. WireMock scenarios are also loaded by tests through the Admin API, so the
+CI service does not depend on a mounted directory.
+
 Useful selections:
 
 ```bash
@@ -202,7 +220,7 @@ push / pull request
         |
         +--> test: pytest + coverage + allure-results
         |
-        |    PostgreSQL 16 + RabbitMQ 3.13 services
+        |    PostgreSQL 16 + RabbitMQ 3.13 + WireMock 3.9 services
         |    alembic upgrade head + check
         |
         +--> containers: docker compose config + docker build
@@ -229,6 +247,7 @@ qa-automation-framework/
 │   ├── events.py         # order.created event model
 │   ├── messaging.py      # in-memory and RabbitMQ publishers
 │   ├── models.py         # users, orders and notifications ORM models
+│   ├── payments.py       # WireMock and in-memory payment clients
 │   ├── repository.py     # in-memory and PostgreSQL repositories
 │   └── schemas.py        # request and response models
 ├── framework/            # reusable test helpers
@@ -236,6 +255,7 @@ qa-automation-framework/
 │   └── data_factory.py
 ├── tests/
 │   ├── api/              # API and validation tests
+│   ├── contract/         # WireMock payment contract tests
 │   ├── db/               # database checks
 │   ├── mq/               # publisher and consumer checks
 │   ├── ui/               # Playwright tests (planned)
@@ -274,8 +294,8 @@ qa-automation-framework/
 | 0 | Foundation, FastAPI skeleton, pytest, CI, Allure pipeline | Done |
 | 1 | PostgreSQL, migrations, DB assertions | Done |
 | 2 | RabbitMQ events and consumer verification | Done |
-| 3 | WireMock payment contract and failure injection | Next |
-| 4 | Playwright UI and Page Object Model | Planned |
+| 3 | WireMock payment contract and failure injection | Done |
+| 4 | Playwright UI and Page Object Model | Next |
 | 5 | Dockerised test run, CI hardening, coverage gate | Planned |
 | 6 | Portfolio polish, README, badges, release | Planned |
 

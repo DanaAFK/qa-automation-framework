@@ -1,8 +1,14 @@
 from fastapi import APIRouter, HTTPException, Response, status
 
-from app.dependencies import EventPublisherDep, OrderRepositoryDep, UserRepositoryDep
+from app.dependencies import (
+    EventPublisherDep,
+    OrderRepositoryDep,
+    PaymentClientDep,
+    UserRepositoryDep,
+)
 from app.events import OrderCreatedEvent
-from app.schemas import OrderCreate, OrderRead
+from app.payments import PaymentProviderError
+from app.schemas import OrderCreate, OrderPayRequest, OrderRead
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -47,3 +53,36 @@ def get_order(order_id: int, repo: OrderRepositoryDep) -> OrderRead:
     if order is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     return order
+
+
+@router.post(
+    "/{order_id}/pay",
+    response_model=OrderRead,
+    summary="Authorize payment for an order",
+)
+async def pay_order(
+    order_id: int,
+    payload: OrderPayRequest,
+    orders: OrderRepositoryDep,
+    payments: PaymentClientDep,
+) -> OrderRead:
+    order = orders.get(order_id)
+    if order is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    if order.payment_status == "paid":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Order is already paid",
+        )
+
+    try:
+        result = await payments.authorize(order, payload.scenario)
+    except PaymentProviderError as exc:
+        orders.mark_payment(order_id, "failed", None)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Payment provider is unavailable",
+        ) from exc
+
+    payment_status = "paid" if result.status == "authorized" else "declined"
+    return orders.mark_payment(order_id, payment_status, result.transaction_id)

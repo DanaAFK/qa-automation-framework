@@ -31,6 +31,8 @@ def test_create_order(users_api: UsersApi, orders_api: OrdersApi, client) -> Non
         assert body["amount"] == payload["amount"]
         assert body["currency"] == "USD"
         assert body["status"] == "created"
+        assert body["payment_status"] == "pending"
+        assert body["transaction_id"] is None
         assert response.headers["Location"] == f"/api/v1/orders/{body['id']}"
 
     with allure.step("Verify the published event"):
