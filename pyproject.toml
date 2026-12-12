@@ -9,7 +9,7 @@ license = { text = "MIT" }
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra --strict-markers --strict-config"
+addopts = "-ra --strict-markers --strict-config --tracing=retain-on-failure --screenshot=only-on-failure"
 markers = [
     "smoke: critical path checks",
     "unit: isolated unit tests",

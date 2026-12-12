@@ -7,6 +7,7 @@ from app.config import get_settings
 from app.db import build_engine, build_session_factory
 from app.messaging import RabbitMQEventPublisher, in_memory_publisher
 from app.payments import HttpPaymentClient, in_memory_payment_client
+from app.ui import router as ui_router
 
 
 @asynccontextmanager
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
     application.include_router(health.router)
     application.include_router(users.router, prefix=settings.api_v1_prefix)
     application.include_router(orders.router, prefix=settings.api_v1_prefix)
+    application.include_router(ui_router)
     return application
 
 

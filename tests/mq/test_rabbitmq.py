@@ -1,5 +1,3 @@
-import asyncio
-
 import aio_pika
 import allure
 import pytest
@@ -7,6 +5,7 @@ import pytest
 from app.config import get_settings
 from app.events import OrderCreatedEvent
 from app.messaging import EXCHANGE_NAME, ROUTING_KEY, RabbitMQEventPublisher
+from tests.async_utils import run_async
 
 pytestmark = [
     pytest.mark.mq,
@@ -41,7 +40,7 @@ async def _publish_and_consume() -> OrderCreatedEvent:
 @allure.story("Publisher")
 @allure.title("order.created reaches the bound queue with the same payload")
 def test_publisher_delivers_event() -> None:
-    received = asyncio.run(_publish_and_consume())
+    received = run_async(_publish_and_consume())
 
     assert received.event_type == "order.created"
     assert received.order_id == 42

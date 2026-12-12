@@ -1,10 +1,10 @@
-import asyncio
 from datetime import UTC, datetime
 
 import pytest
 
 from app.payments import InMemoryPaymentClient, PaymentProviderError
 from app.schemas import OrderRead
+from tests.async_utils import run_async
 
 pytestmark = pytest.mark.unit
 
@@ -23,14 +23,14 @@ def _order() -> OrderRead:
 def test_authorize_success() -> None:
     client = InMemoryPaymentClient()
 
-    result = asyncio.run(client.authorize(_order(), "success"))
+    result = run_async(client.authorize(_order(), "success"))
 
     assert result.status == "authorized"
     assert client.calls == [(1, "success")]
 
 
 def test_authorize_declined() -> None:
-    result = asyncio.run(InMemoryPaymentClient().authorize(_order(), "declined"))
+    result = run_async(InMemoryPaymentClient().authorize(_order(), "declined"))
 
     assert result.status == "declined"
     assert result.reason == "insufficient_funds"
@@ -39,12 +39,12 @@ def test_authorize_declined() -> None:
 @pytest.mark.parametrize("scenario", ["error", "timeout"])
 def test_authorize_failures(scenario: str) -> None:
     with pytest.raises(PaymentProviderError):
-        asyncio.run(InMemoryPaymentClient().authorize(_order(), scenario))
+        run_async(InMemoryPaymentClient().authorize(_order(), scenario))
 
 
 def test_reset_clears_calls() -> None:
     client = InMemoryPaymentClient()
-    asyncio.run(client.authorize(_order(), "success"))
+    run_async(client.authorize(_order(), "success"))
 
     client.reset()
 

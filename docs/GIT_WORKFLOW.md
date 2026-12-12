@@ -575,4 +575,4 @@ git merge --abort
 2. Выполнить шаг 3.
 3. Включить Actions и Pages по шагу 12.
 4. Открыть проект в PyCharm по [PYCHARM_SETUP.md](PYCHARM_SETUP.md).
-5. Создать `feature/sprint-4-playwright` и начать Sprint 4.
+5. Создать `feature/sprint-5-ci-hardening` и начать Sprint 5.
