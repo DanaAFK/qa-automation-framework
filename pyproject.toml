@@ -1,0 +1,40 @@
+[project]
+name = "qa-automation-framework"
+version = "0.1.0"
+description = "Portfolio QA automation framework: Pytest, Playwright, FastAPI, PostgreSQL, RabbitMQ, WireMock and Allure."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "smoke: critical path checks",
+    "api: HTTP API tests",
+    "ui: Playwright browser tests",
+    "db: database state verification",
+    "mq: message broker integration tests",
+    "contract: external contract and mock tests",
+    "regression: full regression suite",
+]
+
+[tool.coverage.run]
+source = ["app", "framework"]
+omit = ["*/tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+

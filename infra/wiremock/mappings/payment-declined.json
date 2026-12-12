@@ -1,0 +1,24 @@
+{
+  "name": "Payment declined",
+  "request": {
+    "method": "POST",
+    "urlPath": "/payments/authorize",
+    "headers": {
+      "X-Scenario": {
+        "equalTo": "declined"
+      }
+    }
+  },
+  "response": {
+    "status": 402,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "transaction_id": "txn-declined-001",
+      "status": "declined",
+      "reason": "insufficient_funds"
+    }
+  }
+}
+
