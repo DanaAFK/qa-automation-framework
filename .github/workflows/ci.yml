@@ -75,9 +75,14 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
+      wiremock:
+        image: wiremock/wiremock:3.9.1
+        ports:
+          - 8080:8080
     env:
       DATABASE_URL: postgresql+psycopg://qa:qa@localhost:5432/qa
       RABBITMQ_URL: amqp://qa:qa@localhost:5672/
+      WIREMOCK_URL: http://localhost:8080
     steps:
       - name: Checkout
         uses: actions/checkout@v4
