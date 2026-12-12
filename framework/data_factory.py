@@ -21,3 +21,13 @@ def user_payload(**overrides: Any) -> dict[str, Any]:
     }
     payload.update(overrides)
     return payload
+
+
+def order_payload(user_id: int, **overrides: Any) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "user_id": user_id,
+        "amount": 1499,
+        "currency": "USD",
+    }
+    payload.update(overrides)
+    return payload
