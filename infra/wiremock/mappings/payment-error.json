@@ -1,0 +1,23 @@
+{
+  "name": "Payment provider failure",
+  "request": {
+    "method": "POST",
+    "urlPath": "/payments/authorize",
+    "headers": {
+      "X-Scenario": {
+        "equalTo": "error"
+      }
+    }
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "status": "unavailable",
+      "message": "Payment provider is temporarily unavailable"
+    }
+  }
+}
+

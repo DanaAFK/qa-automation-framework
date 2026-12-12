@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+allure-results
+allure-report
+coverage.xml
+docs
+tests
+*.md
+
