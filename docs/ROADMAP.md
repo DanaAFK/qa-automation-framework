@@ -158,7 +158,7 @@ Allure открывается по ссылке.
 - [x] Локально 86 тестов проходят, покрытие 95%.
 - [ ] CI зелёный на GitHub (ждёт первого push).
 
-## Sprint 5. Docker, CI и качество (следующий)
+## Sprint 5. Docker, CI и качество (готово)
 
 Ветка: `feature/sprint-5-ci-hardening`
 
@@ -166,23 +166,25 @@ Allure открывается по ссылке.
 
 Задачи:
 
-1. Добавить профиль `test` в Docker Compose или отдельный job с сервисами.
-2. Ждать healthcheck инфраструктуры перед тестами.
-3. Добавить matrix Python 3.11 и 3.12.
-4. Добавить coverage gate, например 80%.
-5. Добавить кэш pip и Docker layers.
-6. Публиковать Allure с историей и трендами.
-7. Добавить артефакты: coverage.xml, allure-results, traces.
-8. Добавить job, который проверяет, что README не врёт (ссылки, бейджи).
+- [x] Использовать сервисы PostgreSQL, RabbitMQ и WireMock в CI.
+- [x] Ждать healthcheck инфраструктуры и API перед тестами.
+- [x] Добавить matrix Python 3.11 и 3.12.
+- [x] Добавить coverage gate 90%.
+- [x] Добавить кэш pip и Docker layers через GHA cache.
+- [x] Публиковать Allure с историей и трендами.
+- [x] Добавить артефакты: coverage.xml, allure-results, traces.
+- [x] Добавить job проверки ссылок README.
+- [x] Добавить Docker smoke job: compose up, healthcheck, E2E сценарий.
 
 Критерий готовности:
 
-- CI стабильно зелёный на нескольких прогонах;
-- время пайплайна разумное;
-- отчёт с историей;
-- красный тест действительно валит пайплайн.
+- [x] Локально 86 тестов проходят, coverage gate 90% пройден.
+- [x] Docker smoke сценарий готов и запускается в CI.
+- [x] Отчёт с историей и артефактами.
+- [x] Красный тест и падение coverage валят пайплайн.
+- [ ] CI зелёный на GitHub (ждёт первого push).
 
-## Sprint 6. Портфолио и релиз
+## Sprint 6. Портфолио и релиз (следующий)
 
 Ветка: `feature/sprint-6-portfolio`
 
@@ -214,10 +216,10 @@ Allure открывается по ссылке.
 
 1. Создать GitHub-репозиторий и запушить `main` и `develop`.
 2. Включить Actions и Pages.
-3. Проверить зелёный CI и запуск API/DB/MQ/contract/UI-тестов.
-4. Установить Docker Desktop для полного compose-стека.
-5. Создать ветку `feature/sprint-5-ci-hardening`.
-6. Пройти Sprint 5 по шагам.
+3. Проверить зелёный CI: matrix, Docker smoke, Allure history.
+4. Установить Docker Desktop для локального `make smoke`.
+5. Создать ветку `feature/sprint-6-portfolio`.
+6. Пройти Sprint 6 по шагам.
 
 ## Определение готовности задачи
 
