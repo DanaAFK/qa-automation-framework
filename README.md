@@ -377,6 +377,7 @@ Detailed tasks and acceptance criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
 - [PyCharm setup](docs/PYCHARM_SETUP.md)
 - [Changelog](CHANGELOG.md)
 - [Interview stories](docs/INTERVIEW_STORIES.md)
+- [Portfolio snippets for GitHub, LinkedIn and CV](docs/PORTFOLIO_SNIPPETS.md)
 
 ## Attribution
 
