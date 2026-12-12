@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
     database_url: str = ""
     rabbitmq_url: str = ""
-    wiremock_url: str = "http://localhost:8080"
+    wiremock_url: str = ""
 
 
 @lru_cache

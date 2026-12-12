@@ -1,6 +1,7 @@
 alembic==1.20.1
 aio-pika==9.6.2
 fastapi==0.168.0
+httpx==0.29.0
 psycopg[binary]==3.3.10
 pydantic==2.14.4
 pydantic-settings==2.16.4

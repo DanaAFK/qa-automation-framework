@@ -6,6 +6,7 @@ from app.api import health, orders, users
 from app.config import get_settings
 from app.db import build_engine, build_session_factory
 from app.messaging import RabbitMQEventPublisher, in_memory_publisher
+from app.payments import HttpPaymentClient, in_memory_payment_client
 
 
 @asynccontextmanager
@@ -24,6 +25,11 @@ async def lifespan(application: FastAPI):
         RabbitMQEventPublisher(settings.rabbitmq_url)
         if settings.rabbitmq_url
         else in_memory_publisher
+    )
+    application.state.payment_client = (
+        HttpPaymentClient(settings.wiremock_url, timeout=0.5)
+        if settings.wiremock_url
+        else in_memory_payment_client
     )
     yield
 
