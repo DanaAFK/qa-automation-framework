@@ -21,6 +21,8 @@ isolating external dependencies, running everything in Docker, and publishing ev
 
 ![Orders UI](docs/assets/orders-ui.png)
 
+[Watch the short UI demo](docs/assets/orders-ui-demo.webm)
+
 ## What this project demonstrates
 
 - Layered test architecture: API, contract, database, message broker and UI

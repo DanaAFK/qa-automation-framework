@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CI matrix for Python 3.11 and 3.12 with a 90% coverage gate.
 - Docker smoke job that boots the full stack and runs an end-to-end scenario.
 - Allure report with history, Playwright traces and screenshots on failure.
-- README link checker, CHANGELOG, UI screenshot and interview stories.
+- README link checker, CHANGELOG, UI screenshot, short demo video and interview stories.
 
 ## [0.6.0] - 2026-12-12
 
