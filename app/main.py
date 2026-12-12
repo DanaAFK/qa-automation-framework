@@ -2,9 +2,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import health, users
+from app.api import health, orders, users
 from app.config import get_settings
 from app.db import build_engine, build_session_factory
+from app.messaging import RabbitMQEventPublisher, in_memory_publisher
 
 
 @asynccontextmanager
@@ -19,6 +20,11 @@ async def lifespan(application: FastAPI):
 
     application.state.engine = engine
     application.state.session_factory = session_factory
+    application.state.event_publisher = (
+        RabbitMQEventPublisher(settings.rabbitmq_url)
+        if settings.rabbitmq_url
+        else in_memory_publisher
+    )
     yield
 
     if engine is not None:
@@ -35,6 +41,7 @@ def create_app() -> FastAPI:
     )
     application.include_router(health.router)
     application.include_router(users.router, prefix=settings.api_v1_prefix)
+    application.include_router(orders.router, prefix=settings.api_v1_prefix)
     return application
 
 

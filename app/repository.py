@@ -6,8 +6,8 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.models import UserModel
-from app.schemas import UserCreate, UserRead
+from app.models import OrderModel, UserModel
+from app.schemas import OrderCreate, OrderRead, UserCreate, UserRead
 
 
 class DuplicateUserError(Exception):
@@ -125,4 +125,72 @@ class SqlAlchemyUserRepository:
             session.commit()
 
 
+class OrderRepository(Protocol):
+    def list(self) -> list[OrderRead]: ...
+
+    def get(self, order_id: int) -> OrderRead | None: ...
+
+    def create(self, payload: OrderCreate) -> OrderRead: ...
+
+
+class InMemoryOrderRepository:
+    def __init__(self) -> None:
+        self._lock = Lock()
+        self.reset()
+
+    def reset(self) -> None:
+        with self._lock:
+            self._orders: dict[int, OrderRead] = {}
+            self._next_id = 1
+
+    def list(self) -> list[OrderRead]:
+        with self._lock:
+            return list(self._orders.values())
+
+    def get(self, order_id: int) -> OrderRead | None:
+        with self._lock:
+            return self._orders.get(order_id)
+
+    def create(self, payload: OrderCreate) -> OrderRead:
+        with self._lock:
+            order = OrderRead(
+                id=self._next_id,
+                status="created",
+                created_at=datetime.now(UTC),
+                **payload.model_dump(),
+            )
+            self._orders[order.id] = order
+            self._next_id += 1
+            return order
+
+
+class SqlAlchemyOrderRepository:
+    def __init__(self, session_factory: sessionmaker[Session]) -> None:
+        self._session_factory = session_factory
+
+    def list(self) -> list[OrderRead]:
+        with self._session_factory() as session:
+            rows = session.scalars(select(OrderModel).order_by(OrderModel.id)).all()
+            return [OrderRead.model_validate(row) for row in rows]
+
+    def get(self, order_id: int) -> OrderRead | None:
+        with self._session_factory() as session:
+            row = session.get(OrderModel, order_id)
+            return OrderRead.model_validate(row) if row is not None else None
+
+    def create(self, payload: OrderCreate) -> OrderRead:
+        with self._session_factory() as session:
+            row = OrderModel(
+                user_id=payload.user_id,
+                amount=payload.amount,
+                currency=payload.currency,
+                status="created",
+            )
+            session.add(row)
+            session.commit()
+            session.refresh(row)
+            return OrderRead.model_validate(row)
+
+
 repository = InMemoryUserRepository()
+order_repository = InMemoryOrderRepository()

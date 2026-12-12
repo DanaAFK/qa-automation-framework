@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
 
     database_url: str = ""
-    rabbitmq_url: str = "amqp://qa:qa@localhost:5672/"
+    rabbitmq_url: str = ""
     wiremock_url: str = "http://localhost:8080"
 
 
