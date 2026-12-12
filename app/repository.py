@@ -1,6 +1,12 @@
 from datetime import UTC, datetime
 from threading import Lock
+from typing import Protocol
 
+from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.models import UserModel
 from app.schemas import UserCreate, UserRead
 
 
@@ -12,13 +18,18 @@ class UserNotFoundError(Exception):
     """Raised when a requested user does not exist."""
 
 
-class InMemoryUserRepository:
-    """Temporary storage.
+class UserRepository(Protocol):
+    def list(self) -> list[UserRead]: ...
 
-    It keeps the first vertical slice runnable without infrastructure.
-    Sprint 1 replaces it with a PostgreSQL implementation behind the same
-    interface, so tests and API handlers do not need to change.
-    """
+    def get(self, user_id: int) -> UserRead | None: ...
+
+    def create(self, payload: UserCreate) -> UserRead: ...
+
+    def delete(self, user_id: int) -> None: ...
+
+
+class InMemoryUserRepository:
+    """Fast storage for unit tests and local runs without infrastructure."""
 
     def __init__(self) -> None:
         self._lock = Lock()
@@ -59,6 +70,59 @@ class InMemoryUserRepository:
             if user_id not in self._users:
                 raise UserNotFoundError
             del self._users[user_id]
+
+
+class SqlAlchemyUserRepository:
+    """PostgreSQL-backed repository.
+
+    The unique indexes are the final guard against duplicates. The explicit
+    select is a fast path, and IntegrityError covers concurrent inserts.
+    """
+
+    def __init__(self, session_factory: sessionmaker[Session]) -> None:
+        self._session_factory = session_factory
+
+    def list(self) -> list[UserRead]:
+        with self._session_factory() as session:
+            rows = session.scalars(select(UserModel).order_by(UserModel.id)).all()
+            return [UserRead.model_validate(row) for row in rows]
+
+    def get(self, user_id: int) -> UserRead | None:
+        with self._session_factory() as session:
+            row = session.get(UserModel, user_id)
+            return UserRead.model_validate(row) if row is not None else None
+
+    def create(self, payload: UserCreate) -> UserRead:
+        with self._session_factory() as session:
+            duplicate = session.scalar(
+                select(UserModel).where(
+                    or_(
+                        UserModel.username == payload.username,
+                        UserModel.email == payload.email,
+                    )
+                )
+            )
+            if duplicate is not None:
+                raise DuplicateUserError
+
+            row = UserModel(name=payload.name, username=payload.username, email=payload.email)
+            session.add(row)
+            try:
+                session.commit()
+            except IntegrityError as exc:
+                session.rollback()
+                raise DuplicateUserError from exc
+
+            session.refresh(row)
+            return UserRead.model_validate(row)
+
+    def delete(self, user_id: int) -> None:
+        with self._session_factory() as session:
+            row = session.get(UserModel, user_id)
+            if row is None:
+                raise UserNotFoundError
+            session.delete(row)
+            session.commit()
 
 
 repository = InMemoryUserRepository()

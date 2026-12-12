@@ -1,15 +1,37 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.api import health, users
 from app.config import get_settings
+from app.db import build_engine, build_session_factory
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    settings = get_settings()
+    engine = None
+    session_factory = None
+
+    if settings.database_url:
+        engine = build_engine(settings.database_url)
+        session_factory = build_session_factory(engine)
+
+    application.state.engine = engine
+    application.state.session_factory = session_factory
+    yield
+
+    if engine is not None:
+        engine.dispose()
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     application = FastAPI(
         title=settings.app_name,
-        version="0.1.0",
+        version="0.2.0",
         description="Service under test for the QA automation portfolio project.",
+        lifespan=lifespan,
     )
     application.include_router(health.router)
     application.include_router(users.router, prefix=settings.api_v1_prefix)
