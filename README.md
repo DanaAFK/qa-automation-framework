@@ -154,6 +154,8 @@ push / pull request
         |
         +--> test: pytest + coverage + allure-results
         |
+        +--> containers: docker compose config + docker build
+        |
         +--> publish: Allure report to gh-pages (main only)
 ```
 

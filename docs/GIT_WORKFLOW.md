@@ -372,7 +372,7 @@ git push
 - Branch name pattern: `main`.
 - Require a pull request before merging: включить.
 - Require approvals: 1, если появится напарник. Для соло можно 0.
-- Require status checks to pass: `Lint`, `Tests`.
+- Require status checks to pass: `Lint`, `Tests`, `Validate containers`.
 - Require branches to be up to date: включить.
 - Do not allow bypassing: включить, если не мешает.
 
