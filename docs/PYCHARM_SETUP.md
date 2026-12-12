@@ -215,6 +215,13 @@ make test-all
 `make test-all` поднимает локальный PostgreSQL через `pgserver`, использует
 RabbitMQ на `localhost:5672` и запускает API, DB и MQ тесты.
 
+Для контрактных тестов с WireMock:
+
+```bash
+java -jar wiremock-standalone-3.9.1.jar --port 8080 --root-dir infra/wiremock
+make test-full
+```
+
 ## 11. Allure
 
 Отдельного встроенного просмотрщика нет. Используйте терминал:

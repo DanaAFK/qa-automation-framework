@@ -18,6 +18,10 @@ class UserNotFoundError(Exception):
     """Raised when a requested user does not exist."""
 
 
+class OrderNotFoundError(Exception):
+    """Raised when a requested order does not exist."""
+
+
 class UserRepository(Protocol):
     def list(self) -> list[UserRead]: ...
 
@@ -132,6 +136,13 @@ class OrderRepository(Protocol):
 
     def create(self, payload: OrderCreate) -> OrderRead: ...
 
+    def mark_payment(
+        self,
+        order_id: int,
+        payment_status: str,
+        transaction_id: str | None,
+    ) -> OrderRead: ...
+
 
 class InMemoryOrderRepository:
     def __init__(self) -> None:
@@ -163,6 +174,25 @@ class InMemoryOrderRepository:
             self._next_id += 1
             return order
 
+    def mark_payment(
+        self,
+        order_id: int,
+        payment_status: str,
+        transaction_id: str | None,
+    ) -> OrderRead:
+        with self._lock:
+            order = self._orders.get(order_id)
+            if order is None:
+                raise OrderNotFoundError
+            updated = order.model_copy(
+                update={
+                    "payment_status": payment_status,
+                    "transaction_id": transaction_id,
+                }
+            )
+            self._orders[order_id] = updated
+            return updated
+
 
 class SqlAlchemyOrderRepository:
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
@@ -187,6 +217,22 @@ class SqlAlchemyOrderRepository:
                 status="created",
             )
             session.add(row)
+            session.commit()
+            session.refresh(row)
+            return OrderRead.model_validate(row)
+
+    def mark_payment(
+        self,
+        order_id: int,
+        payment_status: str,
+        transaction_id: str | None,
+    ) -> OrderRead:
+        with self._session_factory() as session:
+            row = session.get(OrderModel, order_id)
+            if row is None:
+                raise OrderNotFoundError
+            row.payment_status = payment_status
+            row.transaction_id = transaction_id
             session.commit()
             session.refresh(row)
             return OrderRead.model_validate(row)

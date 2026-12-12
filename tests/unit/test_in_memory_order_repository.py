@@ -1,6 +1,6 @@
 import pytest
 
-from app.repository import InMemoryOrderRepository
+from app.repository import InMemoryOrderRepository, OrderNotFoundError
 from app.schemas import OrderCreate
 from framework.data_factory import order_payload
 
@@ -28,3 +28,18 @@ def test_reset_clears_storage(repository: InMemoryOrderRepository) -> None:
     repository.reset()
 
     assert repository.list() == []
+
+
+def test_mark_payment(repository: InMemoryOrderRepository) -> None:
+    order = repository.create(OrderCreate(**order_payload(1)))
+
+    updated = repository.mark_payment(order.id, "paid", "txn-1")
+
+    assert updated.payment_status == "paid"
+    assert updated.transaction_id == "txn-1"
+    assert repository.get(order.id) == updated
+
+
+def test_mark_payment_unknown_order(repository: InMemoryOrderRepository) -> None:
+    with pytest.raises(OrderNotFoundError):
+        repository.mark_payment(999_999, "paid", None)

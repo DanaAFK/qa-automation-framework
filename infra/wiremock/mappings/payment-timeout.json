@@ -1,0 +1,25 @@
+{
+  "name": "Payment provider timeout",
+  "request": {
+    "method": "POST",
+    "urlPath": "/payments/authorize",
+    "headers": {
+      "X-Scenario": {
+        "equalTo": "timeout"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "fixedDelayMilliseconds": 1000,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "transaction_id": "txn-timeout-001",
+      "status": "authorized",
+      "amount": 1499,
+      "currency": "USD"
+    }
+  }
+}
