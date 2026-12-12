@@ -192,6 +192,18 @@ Password: qa
 Скачайте драйвер по подсказке PyCharm. Это удобно для проверки данных,
 которые создали тесты.
 
+### 10.1. DB-тесты без Docker
+
+Если Docker ещё не установлен, используйте локальный PostgreSQL через `pgserver`:
+
+```bash
+pip install pgserver
+make test-db
+```
+
+Скрипт создаёт чистую базу `qa_test`, применяет миграции Alembic и запускает
+весь набор тестов, включая `tests/db`.
+
 ## 11. Allure
 
 Отдельного встроенного просмотрщика нет. Используйте терминал:
@@ -227,4 +239,3 @@ allure serve allure-results
 - [ ] Ветка `develop` создана.
 - [ ] Docker Desktop установлен.
 - [ ] Actions и Pages включены на GitHub.
-

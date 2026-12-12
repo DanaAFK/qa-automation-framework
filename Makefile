@@ -4,7 +4,7 @@ PYTEST_ARGS ?=
 USERNAME ?=
 REPOSITORY ?= qa-automation-framework
 
-.PHONY: install test lint format cov ci allure up down clean github
+.PHONY: install test test-db lint format cov ci migrate allure up down clean github
 
 install:
 	python3.12 -m venv .venv
@@ -13,6 +13,9 @@ install:
 
 test:
 	$(PYTHON) -m pytest $(PYTEST_ARGS)
+
+test-db:
+	$(PYTHON) scripts/test_with_local_pg.py $(PYTEST_ARGS)
 
 lint:
 	.venv/bin/ruff check .
@@ -26,6 +29,9 @@ cov:
 	$(PYTHON) -m pytest --cov=app --cov=framework --cov-report=term-missing $(PYTEST_ARGS)
 
 ci: lint test
+
+migrate:
+	.venv/bin/alembic upgrade head
 
 github:
 	@test -n "$(USERNAME)" || (echo "Usage: make github USERNAME=<github-username>"; exit 1)

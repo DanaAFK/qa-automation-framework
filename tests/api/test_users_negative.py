@@ -7,11 +7,6 @@ from framework.data_factory import user_payload
 pytestmark = [pytest.mark.api, pytest.mark.regression]
 
 
-@pytest.fixture
-def users_api(client) -> UsersApi:
-    return UsersApi(client)
-
-
 @allure.feature("Users API")
 @allure.story("Validation")
 @allure.title("A duplicate username is rejected with 409")

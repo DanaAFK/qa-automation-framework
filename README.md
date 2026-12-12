@@ -5,7 +5,8 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Work in progress. Sprint 0 (foundation) is complete. See the [roadmap](docs/ROADMAP.md).
+> Work in progress. Sprint 0 (foundation) and Sprint 1 (PostgreSQL) are complete.
+> See the [roadmap](docs/ROADMAP.md).
 
 A portfolio QA automation project built around a small but realistic service under test.
 It is not a collection of tests against public demo sites. It runs its own FastAPI service
@@ -68,9 +69,9 @@ flowchart LR
 
 | Layer | What it verifies | Tool | Status |
 |---|---|---|---|
-| API | Status codes, payloads, validation, business rules | pytest + httpx | Done (in-memory) |
+| API | Status codes, payloads, validation, business rules | pytest + httpx | Done (in-memory + PostgreSQL) |
 | Contract | Payment provider request and response contract | WireMock | Planned |
-| Database | Persisted state, constraints, transactions | SQLAlchemy + PostgreSQL | Planned |
+| Database | Persisted state, constraints, transactions | SQLAlchemy + PostgreSQL | Done |
 | Messaging | Published events and consumer side effects | RabbitMQ | Planned |
 | UI | Critical user journey in a browser | Playwright | Planned |
 | E2E | Order lifecycle across API, DB, broker and UI | Composed fixtures | Planned |
@@ -115,6 +116,20 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+Tests use in-memory storage by default. This keeps the fast feedback loop independent
+from infrastructure.
+
+To run the same suite against PostgreSQL, use the local `pgserver` fallback:
+
+```bash
+pip install pgserver
+make test-db
+```
+
+`make test-db` creates a clean `qa_test` database, applies Alembic migrations and
+runs the full suite, including database checks. CI uses the official PostgreSQL
+service container instead.
+
 Useful selections:
 
 ```bash
@@ -130,6 +145,8 @@ cp .env.example .env
 docker compose up --build -d
 curl http://localhost:8000/health
 ```
+
+The API container applies Alembic migrations before starting Uvicorn.
 
 Services:
 
@@ -154,6 +171,8 @@ push / pull request
         |
         +--> test: pytest + coverage + allure-results
         |
+        |    PostgreSQL 16 service + alembic upgrade head + check
+        |
         +--> containers: docker compose config + docker build
         |
         +--> publish: Allure report to gh-pages (main only)
@@ -172,21 +191,27 @@ qa-automation-framework/
 ├── app/                  # FastAPI service under test
 │   ├── api/              # HTTP routes
 │   ├── config.py         # environment settings
-│   ├── repository.py     # storage boundary
+│   ├── db.py             # SQLAlchemy engine and session factory
+│   ├── dependencies.py   # repository dependency
+│   ├── models.py         # ORM model
+│   ├── repository.py     # in-memory and PostgreSQL repositories
 │   └── schemas.py        # request and response models
 ├── framework/            # reusable test helpers
 │   ├── api_client.py
 │   └── data_factory.py
 ├── tests/
 │   ├── api/              # API and validation tests
-│   ├── db/               # database checks (planned)
+│   ├── db/               # database checks
 │   ├── mq/               # event checks (planned)
 │   ├── ui/               # Playwright tests (planned)
 │   └── conftest.py
+├── alembic.ini
+├── migrations/           # database schema migrations
 ├── infra/
 │   └── wiremock/         # payment provider stubs
 ├── scripts/
-│   └── bootstrap_github.sh
+│   ├── bootstrap_github.sh
+│   └── test_with_local_pg.py
 ├── docs/                 # analysis, roadmap, git and PyCharm guides
 ├── .github/workflows/    # CI pipeline
 ├── docker-compose.yml
@@ -212,8 +237,8 @@ qa-automation-framework/
 | Sprint | Scope | Status |
 |---|---|---|
 | 0 | Foundation, FastAPI skeleton, pytest, CI, Allure pipeline | Done |
-| 1 | PostgreSQL, migrations, DB assertions | Next |
-| 2 | RabbitMQ events and consumer verification | Planned |
+| 1 | PostgreSQL, migrations, DB assertions | Done |
+| 2 | RabbitMQ events and consumer verification | Next |
 | 3 | WireMock payment contract and failure injection | Planned |
 | 4 | Playwright UI and Page Object Model | Planned |
 | 5 | Dockerised test run, CI hardening, coverage gate | Planned |

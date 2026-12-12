@@ -7,11 +7,6 @@ from framework.data_factory import user_payload
 pytestmark = pytest.mark.api
 
 
-@pytest.fixture
-def users_api(client) -> UsersApi:
-    return UsersApi(client)
-
-
 @allure.feature("Users API")
 @allure.story("Create user")
 @allure.title("A valid payload registers a user and returns 201")
