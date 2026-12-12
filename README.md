@@ -241,7 +241,7 @@ make allure
 ```text
 push / pull request
         |
-        +--> lint: ruff check + ruff format --check + README links
+        +--> lint: ruff + shellcheck + hadolint + README links
         |
         +--> test matrix 3.11 / 3.12:
         |    pytest + coverage gate 90% + allure-results

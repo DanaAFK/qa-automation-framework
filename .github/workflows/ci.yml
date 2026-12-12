@@ -48,6 +48,14 @@ jobs:
       - name: Check README links
         run: python scripts/check_readme_links.py
 
+      - name: Shellcheck
+        run: shellcheck scripts/*.sh
+
+      - name: Hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+
   test:
     name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
