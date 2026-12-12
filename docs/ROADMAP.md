@@ -129,7 +129,7 @@ Allure открывается по ссылке.
 - [x] Локально тесты проходят с WireMock 3.9.1.
 - [ ] CI зелёный на GitHub (ждёт первого push).
 
-## Sprint 4. Playwright и UI (следующий)
+## Sprint 4. Playwright и UI (готово)
 
 Ветка: `feature/sprint-4-playwright`
 
@@ -137,25 +137,28 @@ Allure открывается по ссылке.
 
 Задачи:
 
-1. Добавить простую HTML-страницу со списком заказов и формой создания.
-2. Добавить `playwright` и `pytest-playwright`.
-3. Реализовать Page Object для страницы заказов.
-4. Тесты:
+- [x] Добавить HTML-страницу со списком заказов и формой создания.
+- [x] Добавить `playwright` и `pytest-playwright`.
+- [x] Реализовать Page Object для страницы заказов.
+- [x] Тесты:
    - создать заказ через UI;
    - увидеть его в списке;
    - проверить статус после оплаты;
    - показать ошибку при declined.
-5. Включить trace и screenshot при падении.
-6. В CI установить Chromium и запускать headless.
+- [x] Включить trace и screenshot при падении.
+- [x] В CI установить Chromium и запускать headless.
+- [x] Добавить in-process тесты UI-форм для быстрой обратной связи.
 
 Критерий готовности:
 
-- 3-4 UI-теста, только критические сценарии;
-- нет `sleep`, используются auto-wait и `expect`;
-- при падении остаётся trace;
-- UI-тесты не дублируют все API-тесты.
+- [x] 4 Playwright UI-теста, только критические сценарии.
+- [x] Нет `sleep`, используются auto-wait и `expect`.
+- [x] При падении остаётся trace и screenshot.
+- [x] UI-тесты не дублируют все API-тесты.
+- [x] Локально 86 тестов проходят, покрытие 95%.
+- [ ] CI зелёный на GitHub (ждёт первого push).
 
-## Sprint 5. Docker, CI и качество
+## Sprint 5. Docker, CI и качество (следующий)
 
 Ветка: `feature/sprint-5-ci-hardening`
 
@@ -211,10 +214,10 @@ Allure открывается по ссылке.
 
 1. Создать GitHub-репозиторий и запушить `main` и `develop`.
 2. Включить Actions и Pages.
-3. Проверить зелёный CI и запуск DB/MQ/contract-тестов на всех services.
+3. Проверить зелёный CI и запуск API/DB/MQ/contract/UI-тестов.
 4. Установить Docker Desktop для полного compose-стека.
-5. Создать ветку `feature/sprint-4-playwright`.
-6. Пройти Sprint 4 по шагам.
+5. Создать ветку `feature/sprint-5-ci-hardening`.
+6. Пройти Sprint 5 по шагам.
 
 ## Определение готовности задачи
 

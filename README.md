@@ -5,8 +5,8 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Work in progress. Sprints 0-3 are complete: foundation, PostgreSQL, RabbitMQ
-> events and WireMock payments. See the [roadmap](docs/ROADMAP.md).
+> Work in progress. Sprints 0-4 are complete: foundation, PostgreSQL, RabbitMQ
+> events, WireMock payments and Playwright UI. See the [roadmap](docs/ROADMAP.md).
 
 A portfolio QA automation project built around a small but realistic service under test.
 It is not a collection of tests against public demo sites. It runs its own FastAPI service
@@ -73,7 +73,7 @@ flowchart LR
 | Contract | Payment provider request and response contract | WireMock | Done |
 | Database | Persisted state, constraints, transactions | SQLAlchemy + PostgreSQL | Done |
 | Messaging | Published events and consumer side effects | RabbitMQ | Done |
-| UI | Critical user journey in a browser | Playwright | Planned |
+| UI | Critical user journey in a browser | Playwright | Done |
 | E2E | Order lifecycle across API, DB, broker and UI | Composed fixtures | Planned |
 
 ## Order lifecycle
@@ -177,6 +177,17 @@ make test-full
 time. WireMock scenarios are also loaded by tests through the Admin API, so the
 CI service does not depend on a mounted directory.
 
+To run the browser tests:
+
+```bash
+python -m playwright install chromium
+pytest -m ui
+```
+
+Playwright starts a local Uvicorn server with in-memory storage, so UI tests do
+not need PostgreSQL, RabbitMQ or WireMock. The tests use the Page Object in
+`pages/orders_page.py` and `data-testid` locators.
+
 Useful selections:
 
 ```bash
@@ -199,6 +210,7 @@ notifications consumer start.
 Services:
 
 - API: http://localhost:8000/docs
+- UI: http://localhost:8000/ui
 - Consumer: notifications worker, no public port
 - WireMock: http://localhost:8080/__admin
 - RabbitMQ management: http://localhost:15672 (qa / qa)
@@ -221,6 +233,7 @@ push / pull request
         +--> test: pytest + coverage + allure-results
         |
         |    PostgreSQL 16 + RabbitMQ 3.13 + WireMock 3.9 services
+        |    Playwright Chromium
         |    alembic upgrade head + check
         |
         +--> containers: docker compose config + docker build
@@ -249,16 +262,20 @@ qa-automation-framework/
 │   ├── models.py         # users, orders and notifications ORM models
 │   ├── payments.py       # WireMock and in-memory payment clients
 │   ├── repository.py     # in-memory and PostgreSQL repositories
-│   └── schemas.py        # request and response models
+│   ├── schemas.py        # request and response models
+│   ├── templates/        # Jinja templates for the orders page
+│   └── ui.py             # server-rendered orders page
 ├── framework/            # reusable test helpers
 │   ├── api_client.py
 │   └── data_factory.py
+├── pages/
+│   └── orders_page.py    # Playwright Page Object
 ├── tests/
 │   ├── api/              # API and validation tests
 │   ├── contract/         # WireMock payment contract tests
 │   ├── db/               # database checks
 │   ├── mq/               # publisher and consumer checks
-│   ├── ui/               # Playwright tests (planned)
+│   ├── ui/               # Playwright and in-process UI tests
 │   └── conftest.py
 ├── alembic.ini
 ├── migrations/           # database schema migrations
@@ -295,8 +312,8 @@ qa-automation-framework/
 | 1 | PostgreSQL, migrations, DB assertions | Done |
 | 2 | RabbitMQ events and consumer verification | Done |
 | 3 | WireMock payment contract and failure injection | Done |
-| 4 | Playwright UI and Page Object Model | Next |
-| 5 | Dockerised test run, CI hardening, coverage gate | Planned |
+| 4 | Playwright UI and Page Object Model | Done |
+| 5 | Dockerised test run, CI hardening, coverage gate | Next |
 | 6 | Portfolio polish, README, badges, release | Planned |
 
 Detailed tasks and acceptance criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
