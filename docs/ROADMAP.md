@@ -180,6 +180,8 @@ Allure открывается по ссылке.
 
 - [x] Локально 90 тестов проходят, coverage gate 90% пройден.
 - [x] Docker smoke сценарий готов и запускается в CI.
+- [x] Полный compose-стек проверен локально: API healthy, migrations,
+  success/declined payments, 2 notifications.
 - [x] Отчёт с историей и артефактами.
 - [x] Красный тест и падение coverage валят пайплайн.
 - [ ] CI зелёный на GitHub (ждёт первого push).

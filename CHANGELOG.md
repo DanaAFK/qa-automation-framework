@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 96% coverage of `app` and `framework`.
 - Docker Compose stack: migrate, API, notifications consumer, PostgreSQL,
   RabbitMQ and WireMock.
+- Full Compose stack validated locally: migrations, API health, WireMock
+  success/declined payments and consumer notifications.
 - CI matrix for Python 3.11 and 3.12 with a 90% coverage gate.
 - Docker smoke job that boots the full stack and runs an end-to-end scenario.
 - Allure report with history, Playwright traces and screenshots on failure.
