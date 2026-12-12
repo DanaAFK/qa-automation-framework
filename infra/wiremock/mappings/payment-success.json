@@ -1,0 +1,25 @@
+{
+  "name": "Payment authorized",
+  "request": {
+    "method": "POST",
+    "urlPath": "/payments/authorize",
+    "headers": {
+      "X-Scenario": {
+        "equalTo": "success"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "transaction_id": "txn-success-001",
+      "status": "authorized",
+      "amount": 1499,
+      "currency": "USD"
+    }
+  }
+}
+
