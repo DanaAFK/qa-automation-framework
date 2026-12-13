@@ -1,7 +1,7 @@
 # QA Automation Framework: Pytest + Playwright + FastAPI + PostgreSQL + RabbitMQ
 
-[![CI](https://github.com/ВАШ_USERNAME/qa-automation-framework/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ВАШ_USERNAME/qa-automation-framework/actions/workflows/ci.yml)
-[![Allure report](https://img.shields.io/badge/Allure-live%20report-orange)](https://ВАШ_USERNAME.github.io/qa-automation-framework/)
+[![CI](https://github.com/DanaAFK/qa-automation-framework/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DanaAFK/qa-automation-framework/actions/workflows/ci.yml)
+[![Allure report](https://img.shields.io/badge/Allure-live%20report-orange)](https://DanaAFK.github.io/qa-automation-framework/)
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -267,7 +267,7 @@ push / pull request
 The report is published to:
 
 ```text
-https://ВАШ_USERNAME.github.io/qa-automation-framework/
+https://DanaAFK.github.io/qa-automation-framework/
 ```
 
 ## Project structure
@@ -391,7 +391,7 @@ and a stricter CI and reporting setup.
 
 **Dana** - QA Automation Engineer
 
-- GitHub: [ВАШ_USERNAME](https://github.com/ВАШ_USERNAME)
+- GitHub: [DanaAFK](https://github.com/DanaAFK)
 - LinkedIn: add your profile link
 
 ## License

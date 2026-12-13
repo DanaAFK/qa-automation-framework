@@ -584,12 +584,24 @@ git merge --abort
    git switch develop
    ```
 
+   > Не копируйте `YOUR_GITHUB_USERNAME` буквально: это плейсхолдер.
+   > Для этого проекта команда выглядит так:
+   > `make configure-github USERNAME=DanaAFK`.
+   > Скрипт проверяет формат username и отклоняет плейсхолдеры.
+
 3. Подключить `origin` и запушить:
 
    ```bash
    make github USERNAME=YOUR_GITHUB_USERNAME
    git push --tags
    ```
+
+   > Репозиторий должен уже существовать и быть пустым. Если `make github`
+   > пишет `repository not found`, создайте его на
+   > <https://github.com/new> без README, .gitignore и license.
+   > Если push просит пароль, используйте вход через PyCharm
+   > (`Git -> GitHub -> Log In`) или `gh auth login`: обычный пароль
+   > GitHub для HTTPS не подходит.
 
 4. Включить Actions и Pages по шагу 12.
 5. Защитить `main` статусами `Lint`, `Tests (Python 3.11)`,
