@@ -19,6 +19,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Allure report with history, Playwright traces and screenshots on failure.
 - README link checker, CHANGELOG, UI screenshot, short demo video and interview stories.
 
+### Fixed
+
+- `make configure-github` now replaces both placeholder variants and rejects
+  placeholder or malformed usernames.
+- `make github` validates the username, checks that the repository exists and
+  prints authentication guidance instead of a raw `git push` error.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added
