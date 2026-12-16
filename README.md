@@ -34,6 +34,7 @@ isolating external dependencies, running everything in Docker, and publishing ev
 - Playwright UI tests with Page Object Model
 - Allure reports with steps, attachments and a public GitHub Pages link
 - GitHub Actions pipeline: lint, tests, coverage artifacts, report deployment
+- Optional email report with test, smoke and Allure links
 - Docker Compose for a reproducible local environment
 - Engineering hygiene: pinned dependencies, ruff, pytest markers, PR template
 
@@ -262,6 +263,8 @@ push / pull request
         +--> smoke: docker compose up + scripts/smoke.py
         |
         +--> publish: Allure report with history to gh-pages (main only)
+        |
+        +--> notify: optional email report (SMTP secrets)
 ```
 
 The report is published to:
@@ -378,6 +381,7 @@ Detailed tasks and acceptance criteria: [docs/ROADMAP.md](docs/ROADMAP.md).
 - [Changelog](CHANGELOG.md)
 - [Interview stories](docs/INTERVIEW_STORIES.md)
 - [Portfolio snippets for GitHub, LinkedIn and CV](docs/PORTFOLIO_SNIPPETS.md)
+- [Learning guide: project structure, tests, debugging and CI/CD](docs/LEARNING_GUIDE.md)
 
 ## Attribution
 
