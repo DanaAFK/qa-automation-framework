@@ -25,6 +25,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   placeholder or malformed usernames.
 - `make github` validates the username, checks that the repository exists and
   prints authentication guidance instead of a raw `git push` error.
+- Optional GitHub Actions email report job: skipped without SMTP secrets,
+  otherwise sends test, smoke and Allure links after the pipeline.
+- Added `docs/LEARNING_GUIDE.md`: a Russian step-by-step guide to the project,
+  tests, debugging, CI/CD, email reports and git workflow.
 
 ## [0.6.0] - 2026-12-12
 

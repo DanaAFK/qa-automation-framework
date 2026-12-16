@@ -193,7 +193,7 @@ jobs:
 
       - name: Wait for API
         run: |
-          for attempt in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             if curl -fsS http://localhost:8000/health; then
               exit 0
             fi
@@ -260,3 +260,49 @@ jobs:
           publish_dir: ./allure-report
           destination_dir: .
           keep_files: false
+
+  notify:
+    name: Email report
+    if: always() && github.event_name != 'pull_request'
+    needs: [test, smoke, allure-report]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USERNAME: ${{ secrets.MAIL_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+      MAIL_TO: ${{ secrets.MAIL_TO }}
+      MAIL_FROM: ${{ secrets.MAIL_FROM }}
+    steps:
+      - name: Send test report email
+        if: env.SMTP_HOST != '' && env.SMTP_USERNAME != '' && env.SMTP_PASSWORD != '' && env.MAIL_TO != ''
+        continue-on-error: true
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ env.SMTP_HOST }}
+          server_port: ${{ env.SMTP_PORT }}
+          secure: true
+          username: ${{ env.SMTP_USERNAME }}
+          password: ${{ env.SMTP_PASSWORD }}
+          subject: "[CI] ${{ github.ref_name }}: tests=${{ needs.test.result }} smoke=${{ needs.smoke.result }}"
+          to: ${{ env.MAIL_TO }}
+          from: ${{ env.MAIL_FROM || env.SMTP_USERNAME }}
+          body: |
+            GitHub Actions CI report
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Event: ${{ github.event_name }}
+            Commit: ${{ github.sha }}
+            Actor: ${{ github.actor }}
+
+            Results:
+            - Tests: ${{ needs.test.result }}
+            - Docker smoke: ${{ needs.smoke.result }}
+            - Allure publish: ${{ needs.allure-report.result }}
+
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            Allure: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+
+            The Allure report is updated on pushes to main.

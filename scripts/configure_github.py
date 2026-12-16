@@ -28,14 +28,8 @@ def main() -> None:
     if not username:
         fail("GitHub username must not be empty")
 
-    if (
-        username.casefold() in INVALID_USERNAMES
-        or USERNAME_PATTERN.fullmatch(username) is None
-    ):
-        fail(
-            f"Invalid GitHub username: {username!r}. "
-            "Use your real username, for example: DanaAFK"
-        )
+    if username.casefold() in INVALID_USERNAMES or USERNAME_PATTERN.fullmatch(username) is None:
+        fail(f"Invalid GitHub username: {username!r}. Use your real username, for example: DanaAFK")
 
     readme = Path(__file__).resolve().parent.parent / "README.md"
     text = readme.read_text(encoding="utf-8")
