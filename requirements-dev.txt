@@ -3,7 +3,7 @@
 pytest==8.4.2
 pytest-cov==6.3.0
 httpx==0.29.0
-Faker==39.1.0
+Faker==40.83.0
 allure-pytest==2.16.2
 playwright==1.66.0
 pytest-playwright==0.10.0
